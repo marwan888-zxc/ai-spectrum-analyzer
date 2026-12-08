@@ -200,3 +200,18 @@ body.xpresenter>*:not(#xpres):not(script):not(#toast){display:none!important}
 .pz-chips{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:860px){.pz-main{grid-template-columns:1fr}}
 @media (max-width:760px){.ct-side,.jm-side,.cn-side{top:auto;bottom:16px;max-height:46vh}.ct-sp{display:none}.xc{max-width:88vw}}
+
+/* phones */
+#xrot{display:none;position:fixed;inset:0;z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,#0a1636,#02030a 70%)}
+body.need-land #xrot{display:flex}
+#xrot h2{margin:8px 0 0;font:800 26px var(--ar)}#xrot p{margin:0;color:var(--dim);max-width:320px;line-height:1.7}
+.xr-ph{width:64px;height:110px;border:3px solid var(--cyan);border-radius:14px;position:relative;animation:xrRot 2.4s ease-in-out infinite;box-shadow:0 0 30px rgba(65,240,255,.35)}
+.xr-ph i{position:absolute;bottom:7px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:var(--cyan)}
+@keyframes xrRot{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.xr-skip{appearance:none;border:0;background:none;color:var(--faint);font:500 14px var(--body);text-decoration:underline;cursor:pointer;margin-top:6px}
+#xroot.flat #xui{overflow:auto}
+.tm-wrap{overflow:auto}
+html.phone-port .tm-wrap{justify-content:flex-start;padding-top:56px}
+html.phone-port .tm-card{width:42vw;padding:16px 10px 14px}html.phone-port .tm-av{width:72px;height:72px}
+html.phone-port .ask-wrap,html.phone-port .qa-wrap,html.phone-port .live-wrap{padding-top:52px}
+html.phone-port .ask-head{gap:12px}html.phone-port .ask-orb{width:64px;height:64px}

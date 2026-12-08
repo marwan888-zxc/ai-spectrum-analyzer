@@ -403,7 +403,7 @@ function buildSpace() {
 /* ---------------- init ---------------- */
 W.init = function (canvas) {
   renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, document.documentElement.classList.contains('phone') ? 1.25 : 2));
   renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   scene = new T3.Scene(); W.scene = scene;
   const pm = new T3.PMREMGenerator(renderer); scene.environment = pm.fromScene(new T3.RoomEnvironment(), .04).texture;

@@ -45,7 +45,7 @@ $('#xskip').onclick = () => X.skip(); $('#xclose').onclick = () => X.close();
 X.gl = function () {
   if (X._gl) return X._gl;
   const r = new T3.WebGLRenderer({ canvas: $('#xgl'), antialias: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); r.outputEncoding = T3.sRGBEncoding; r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, document.documentElement.classList.contains('phone') ? 1.25 : 1.75)); r.outputEncoding = T3.sRGBEncoding; r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
   X._gl = r; X.resize(); return r;
 };
 X.resize = function () { if (X._gl) X._gl.setSize(innerWidth, innerHeight, false); Object.values(X.mods).forEach(m => { if (m.cam) { m.cam.aspect = innerWidth / innerHeight; m.cam.updateProjectionMatrix(); } if (m.resize) m.resize(); }); };
@@ -100,7 +100,12 @@ X.skip = function () { const m = X.active; if (!m) return; if (m.skip && m.skip(
 X.frame = function (t, dt) {
   if (X.presenter) { presTick(); return true; }
   bcTick(t);
-  const m = X.active; if (!m) return false;
+  const m = X.active, A = window.APP, H = document.documentElement;
+  const need = H.classList.contains('phone-port') && !H.classList.contains('force-desk') && ((m && m.gl) || (!m && A && (A.mode() === 'show' || A.mode() === 'lab')));
+  if (need !== X._need) { X._need = need; document.body.classList.toggle('need-land', need); if (need && !m && A && A.mode() === 'show' && !A.state().paused) { A.pause(true); X._autoP = true; } else if (!need && X._autoP) { X._autoP = false; if (A && A.mode() === 'show' && A.state().paused) A.toggle(); } }
+  if (need && !m && A && A.mode() === 'show' && !A.state().paused && A.state().i >= 0) { A.pause(true); X._autoP = true; }
+  if (need && m) { m.t0 += dt; return true; }
+  if (!m) return false;
   const lt = t - m.t0;
   if (m.tick) m.tick(lt, dt, t);
   if (m._kind === 'cine' && m.dur && lt >= m.dur && !m.holding && !m._ended) { m._ended = true; X.next(); }
@@ -467,6 +472,17 @@ function presTick() {
   else if (PZ.key !== key) { e('#pzNum').textContent = '--'; e('#pzTitle').textContent = { gate: 'الشاشة الرئيسية', lab: 'المعمل 3D', dash: 'الـ Dashboard', files: 'ملفات المشروع' }[s.mode] || '—'; e('#pzNotes').textContent = 'اضغط "ابدأ من المشهد الأول" أو اختار مشهد من القايمة.'; }
   PZ.key = key;
 }
+
+/* ---------------- phones: rotate prompt + swipe ---------------- */
+(function () {
+  const R = h('div', '', `<div class="xr-ph"><i></i></div><h2>لف الموبايل بالعرض</h2><p>العرض والـ 3D معمولين للشاشة العريضة. لف الموبايل وهتشوفه زي الكمبيوتر بالظبط.</p><button class="xb big" id="xrFs">ملء الشاشة بالعرض</button><button class="xr-skip" id="xrSkip">كمّل بالطول</button>`); R.id = 'xrot'; document.body.appendChild(R);
+  const fs = $('#xrFs', R); if (!document.fullscreenEnabled) fs.hidden = true;
+  fs.onclick = async () => { try { await document.documentElement.requestFullscreen(); } catch (e) {} try { await screen.orientation.lock('landscape'); } catch (e) {} };
+  $('#xrSkip', R).onclick = () => { document.documentElement.classList.add('force-desk'); if (window.__vp) window.__vp(); };
+  let sx = 0, sy = 0, st = 0;
+  addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  addEventListener('touchend', e => { const A = window.APP; if (!A || X.active || A.mode() !== 'show') return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Date.now() - st < 600 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) { if (dx < 0) A.next(); else A.prev(); } }, { passive: true });
+})();
 
 /* ---------------- boot ---------------- */
 inject();

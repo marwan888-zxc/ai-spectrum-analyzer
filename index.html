@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+(function(){var P=Math.min(screen.width,screen.height)<600&&matchMedia('(pointer:coarse)').matches;if(!P)return;var d=document.documentElement,m=document.querySelector('meta[name=viewport]'),q=matchMedia('(orientation: landscape)');d.classList.add('phone');
+function f(){var L=q.matches,F=d.classList.contains('force-desk');d.classList.toggle('phone-land',L);d.classList.toggle('phone-port',!L);m.setAttribute('content',(L||F)?'width=1280,user-scalable=no,viewport-fit=cover':'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');}
+f();q.addEventListener?q.addEventListener('change',f):q.addListener(f);addEventListener('orientationchange',function(){setTimeout(f,80)});window.__vp=f;})();
+</script>
 <title>AI Spectrum Analyzer Premiere</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2302030a%22/%3E%3Cpath d=%22M8 40 Q16 12 24 40 T40 40 T56 40%22 fill=%22none%22 stroke=%22%2341f0ff%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <meta name="description" content="AI-Driven Smart Wireless Network Analyzer — Signal Classification and Interference Detection using SDR · Graduation Project, Nahda University">
