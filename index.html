@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Spectrum Analyzer Premiere</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2302030a%22/%3E%3Cpath d=%22M8 40 Q16 12 24 40 T40 40 T56 40%22 fill=%22none%22 stroke=%22%2341f0ff%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="AI-Driven Smart Wireless Network Analyzer — Signal Classification and Interference Detection using SDR · Graduation Project, Nahda University">
+<meta property="og:title" content="AI Spectrum Analyzer — مشروع تخرج">
+<meta property="og:description" content="جهاز بيصطاد الإشارات اللاسلكية ويصنّفها بالذكاء الاصطناعي ويكشف التشويش · عرض تفاعلي 3D">
+<meta name="theme-color" content="#02030a">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="x.css">
+</head>
+<body>
+<canvas id="gl" aria-label="3D view of the AI Spectrum Analyzer"></canvas>
+<div id="vignette"></div><div id="letterbox"></div><div id="flash"></div><div id="scan"></div>
+
+<header id="hud">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><b class="ltr">AI SPECTRUM ANALYZER</b><small>Graduation Project · Nahda University</small></div></div>
+  <nav class="modes" aria-label="الأوضاع">
+    <button class="mode" data-mode="show">العرض</button>
+    <button class="mode" data-mode="lab">المعمل 3D</button>
+    <button class="mode" data-mode="dash">الـ Dashboard</button>
+    <button class="mode" data-mode="files">ملفات المشروع</button>
+  </nav>
+  <div class="hud-tools">
+    <button class="ibtn" id="tVoice" aria-pressed="true" title="الصوت (V)" aria-label="تشغيل أو إيقاف الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="ibtn" id="tMusic" aria-pressed="true" title="الموسيقى (M)" aria-label="تشغيل أو إيقاف الموسيقى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+    <button class="ibtn opt" id="tSubs" aria-pressed="true" title="الترجمة" aria-label="إظهار الترجمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg></button>
+    <button class="ibtn" id="tFull" title="ملء الشاشة (F)" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ibtn opt" id="tHelp" title="الاختصارات (?)" aria-label="الاختصارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
+  </div>
+</header>
+
+<section id="gate" aria-label="بداية العرض">
+  <div class="gate-in">
+    <div class="gate-ring" aria-hidden="true"><svg viewBox="-110 -110 220 220">
+      <circle r="100" fill="none" stroke="rgba(65,240,255,.25)"/><circle r="100" fill="none" stroke="#41f0ff" stroke-width="2" stroke-dasharray="40 588" class="flow" style="animation-duration:3s"/>
+      <circle r="74" fill="none" stroke="rgba(160,124,255,.45)" stroke-dasharray="3 6"/><circle r="48" fill="none" stroke="rgba(65,240,255,.5)"/>
+      <path d="M-90 0 Q-75 -26 -60 0 T-30 0 T0 0 T30 0 T60 0 T90 0" fill="none" stroke="#41f0ff" stroke-width="2.5"/><circle r="9" fill="#41f0ff" class="pulse"/></svg></div>
+    <div class="gate-title">AI-Driven Smart Wireless Network Analyzer</div>
+    <div class="gate-sub">Signal Classification & Interference Detection using SDR · كلية الهندسة، جامعة النهضة</div>
+    <div class="gate-btns">
+      <button class="cta" id="btnStart" disabled>ابدأ العرض بالصوت</button>
+      <button class="cta ghost" id="btnLab">المعمل 3D</button>
+      <button class="cta ghost" id="btnDash">الـ Dashboard</button>
+      <button class="cta ghost" id="btnFiles">ملفات المشروع</button>
+      <button class="cta ghost" id="btnRec">وضع تسجيل الفيديو</button>
+    </div>
+    <div class="voice-note" id="voiceNote"></div>
+    <div class="gate-meta ltr" id="gateMsg">Loading the 3D engine…</div>
+    <div class="gate-meta" style="font-family:var(--ar)">→ التالي · ← السابق · Space إيقاف · L المعمل · D الداشبورد · F ملء الشاشة</div>
+  </div>
+</section>
+
+<div id="stage" aria-live="off"></div>
+<svg id="callsvg" aria-hidden="true"></svg>
+<div id="subs"><div class="line" id="subsLine"></div></div>
+
+<footer id="rail" hidden>
+  <button class="rail-btn" id="nextBtn" aria-label="المشهد التالي"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14l-11-7z"/></svg></button>
+  <button class="rail-btn" id="playBtn" aria-label="إيقاف أو تشغيل"></button>
+  <button class="rail-btn" id="prevBtn" aria-label="المشهد السابق"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+  <div class="ticks" id="ticks"></div>
+  <div class="rail-title" id="railTitle"></div>
+</footer>
+
+<section id="lab" hidden aria-label="المعمل ثلاثي الأبعاد">
+  <div class="lab-tree card pe"><h3>شجرة المكونات</h3><div class="tree" id="tree"></div></div>
+  <div class="crumbs pe" id="crumbs"></div>
+  <div class="lab-info card pe" id="labInfo"></div>
+  <div class="hint">اضغط على أي جزء يفتح · اسحب للدوران · Esc يرجع خطوة</div>
+  <div class="lab-ctrl card pe">
+    <label for="labExplode">تفكيك <input type="range" id="labExplode" min="0" max="100" value="0"></label>
+    <button class="chip" id="labXray" aria-pressed="false">X-Ray</button>
+    <button class="chip" id="labRot" aria-pressed="true">دوران</button>
+    <button class="chip" id="labReset">إعادة ضبط</button>
+  </div>
+</section>
+<div class="holo" id="holo" hidden></div>
+
+<section id="dash" hidden aria-label="لوحة التحكم"></section>
+<section id="files" hidden aria-label="ملفات المشروع"></section>
+
+<div id="help" hidden><div class="card"><button class="ibtn" id="helpX" style="float:left" aria-label="إغلاق"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h4>اختصارات العرض</h4>
+  <table><tr><td><kbd>→</kbd> <kbd>PgDn</kbd> <kbd>Enter</kbd></td><td>المشهد التالي (يشتغل مع الـ Clicker)</td></tr><tr><td><kbd>←</kbd> <kbd>PgUp</kbd></td><td>المشهد السابق</td></tr><tr><td><kbd>Space</kbd></td><td>إيقاف مؤقت / تشغيل</td></tr><tr><td><kbd>L</kbd> <kbd>D</kbd></td><td>المعمل 3D / الـ Dashboard</td></tr><tr><td><kbd>V</kbd> <kbd>M</kbd></td><td>الصوت / الموسيقى</td></tr><tr><td><kbd>F</kbd></td><td>ملء الشاشة</td></tr><tr><td><kbd>Esc</kbd></td><td>في المعمل: ارجع خطوة لفوق</td></tr></table>
+  <h4 style="margin-top:12px">اختيار الصوت</h4><select id="voiceSel" style="width:100%;font:15px var(--body);padding:8px;border-radius:8px;background:#060c1c;color:#fff;border:1px solid var(--line2)"></select>
+  <p class="cap" style="margin-top:8px">أحسن صوت مصري مجاني: Microsoft Shakir أو Salma على متصفح Edge.</p></div></div>
+<div id="toast" role="status"></div>
+
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="RoomEnvironment.js"></script>
+<script src="RoundedBoxGeometry.js"></script>
+<script src="manifest.js"></script>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="world.js"></script>
+<script src="dashboard.js"></script>
+<script src="app.js"></script>
+<script src="team-data.js"></script>
+<script src="qrcode.js"></script>
+<script src="xcore.js"></script>
+<script src="x3d.js"></script>
+<script src="xlabs.js"></script>
+</body>
+</html>
