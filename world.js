@@ -204,6 +204,24 @@ function buildAntenna(len) {
   const radii = [3, 2.6, 2.2, 1.85, 1.5, 1.2], seg = (len - 30) / radii.length; radii.forEach((r, i) => up.add(at(cyl(r, seg + 2, M.nickel, 20), 0, 12 + seg * i + seg / 2, 0)));
   up.add(at(mesh(new T3.SphereGeometry(2.2, 16, 12), M.nickel), 0, 12 + seg * radii.length + 1.4, 0)); return g;
 }
+function buildBattery() {
+  // 3 x NCR18650B (Ø18.5 x 65.3) in 1S3P + IP5328P power board + 1S BMS + INA219 gauge (coords = device mm)
+  const g = new T3.Group(), wrap = std({ color: 0x1f9a78, roughness: .32, metalness: .15 }), nickel = std({ color: 0xc9ccd2, metalness: .9, roughness: .3 });
+  const cells = grp('cells', g), cz = 13.45, ys = [14, 33.6, 53.2];
+  ys.forEach(y => { cells.add(at(cylX(9.25, 64.3, wrap, 40), 6.5, y, cz)); cells.add(at(cylX(9.0, .5, nickel, 40), 6.5 + 32.4, y, cz)); cells.add(at(cylX(3.6, 1.0, nickel, 24), 6.5 + 33, y, cz)); cells.add(at(cylX(9.0, .5, nickel, 40), 6.5 - 32.4, y, cz)); });
+  [-26.6, 39.9].forEach(x => cells.add(at(box(.3, 47, 8, nickel), x, 33.6, cz)));
+  const lab = decal(40, 12, (c, s) => { txt(c, s, 'NCR18650B · 3350 mAh', 1, 5, 3, { mono: true, w: 700, color: '#e9fff7' }); txt(c, s, '3.6 V · 1S3P · 36 Wh', 1, 10, 2.6, { mono: true, color: '#c9f3e6' }); }, 18);
+  at(lab, 6.5, 53.2, cz + 9.3); cells.add(lab);
+  const cr = grp('cradle', g); cr.add(at(box(73, 60, 10.45, M.shell, .6), 6.5, 33.9, 3 + 5.2));
+  const pm = grp('pmod', g); pm.add(at(box(65, 32.5, 1.6, M.pcbBlk, .4), -69, 30.25, 5.8));
+  pm.add(at(box(7.4, 9, 3.2, M.metal, .8), -98, 30.25, 8.2)); [21.5, 39].forEach(y => pm.add(at(box(14, 13.2, 6.6, M.metal, .5), -43.5, y, 9.9)));
+  pm.add(at(box(10, 10, 4, M.black, 1), -78, 22, 8.6)); pm.add(at(box(6, 6, 1, M.chip), -64, 33, 7.1));
+  [0, 1, 2, 3].forEach(i => pm.add(at(box(1.6, 1, .6, M.green), -86 + i * 3.2, 42, 6.9)));
+  pm.add(at(decal(22, 6, (c, s) => { txt(c, s, 'IP5328P · 5V 3.1A', .5, 4, 2.6, { mono: true, color: '#d9dde5' }); }, 18), -66, 18, 6.62));
+  const bms = grp('bms', g); bms.add(at(box(30, 10, 1.2, M.pcbBlue || M.pcb, .3), -83, 57, 4.2)); bms.add(at(box(4, 3, 1, M.chip), -88, 57, 5.3)); bms.add(at(box(4, 3, 1, M.chip), -78, 57, 5.3));
+  const ina = grp('ina', g); ina.add(at(box(20, 18, 1.6, M.pcbBlue || M.pcb, .4), -54, 56, 4.4)); ina.add(at(box(6.5, 2.5, 1, M.chip), -54, 56, 5.7)); ina.add(at(box(2.5, 6, 1, M.black), -60, 56, 5.7));
+  return g;
+}
 function grilleHoles(cx, cy, R) { const out = [], p = 2.9; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const x = i * p + (j & 1 ? p / 2 : 0), y = j * p * .866; if (Math.hypot(x, y) < R - 1.2) out.push({ c: [.55, cx + x, cy + y] }); } return out; }
 function cable(pts, r, m) { return mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts, false, 'catmullrom', .35), 64, r, 10, false), m); }
 
@@ -216,12 +234,13 @@ function buildDevice() {
   // rear housing: walls + back plate
   const back = new T3.Group(); dev.add(back); reg('back', back, 'device', V3(0, 0, -42));
   back.add(at(mesh(ringGeo(Wd, H, 12, 2.5, D - 2 * Tw, 0, H / 2), M.shell), 0, 0, Tw));
-  const bk = []; [70, 99].forEach(y => { for (let i = 0; i < 21; i++) bk.push({ rr: [3, 14, 1.5, -90 + i * 9, y] }); });
-  [[-37.5, 47], [37.5, 47], [-37.5, 122], [37.5, 122]].forEach(p => bk.push({ c: [2.3, p[0], p[1]] })); bk.push({ rr: [10, 4.4, 2.2, -85, 14] });
+  const bk = [], ko = [[-84, 133.5, 5.5], [-26, 133.5, 5.5], [-84, 84.5, 5.5], [-26, 84.5, 5.5], [30, 110, 9], [60, 110, 9], [-37.5, 145, 7.5], [37.5, 145, 7.5]];
+  [108, 128].forEach(y => { for (let i = 0; i < 21; i++) { const x = -90 + i * 9; if (ko.some(([fx, fy, fr]) => Math.abs(x - fx) < 1.5 + fr && Math.abs(y - fy) < 7 + fr) || (Math.abs(y - 100) < 13 && Math.abs(x) > 22 && Math.abs(x) < 46)) continue; bk.push({ rr: [3, 14, 1.5, x, y] }); } });
+  [[-37.5, 70], [37.5, 70], [-37.5, 145], [37.5, 145]].forEach(p => bk.push({ c: [2.3, p[0], p[1]] }));
   back.add(mesh(plateGeo(Wd, H, 12, Tw, bk, .6, 0, H / 2), M.shell));
-  [[-37.5, 47], [37.5, 47], [-37.5, 122], [37.5, 122]].forEach(p => back.add(at(cylZ(3.6, 1, M.brass, 24), p[0], p[1], -.5)));
-  back.add(at(box(9, 3.4, 4, M.hole), -85, 14, 1.5)); [-34, 34].forEach(x => back.add(at(box(18, 9, 7, M.shell, 2), x, 100, -3.5))); back.add(at(cylX(2, 92, M.metal, 20), 0, 100, -4));
-  const rl = decal(78, 30, (c, s) => { c.strokeStyle = '#cfd6de'; c.lineWidth = .35 * s; rrCtx(c, .5 * s, .5 * s, 77 * s, 29 * s, 2 * s); c.stroke(); c.fillStyle = '#41f0ff'; c.fillRect(.5 * s, .5 * s, 3 * s, 29 * s); txt(c, s, 'AI SPECTRUM ANALYZER', 6, 5.5, 3.2, { w: 700 }); txt(c, s, 'MODEL D3 · COMPACT PANEL', 6, 11, 2.4, { mono: true }); txt(c, s, 'INPUT 5V ⎓ 3A USB-C · RF IN SMA 50 Ω', 6, 16.5, 2.2, { mono: true, w: 500 }); txt(c, s, 'Pi 4B · RTL-SDR V3 · 7" HDMI', 6, 21, 2.2, { mono: true, w: 500 }); txt(c, s, 'Nahda University · Faculty of Engineering', 6, 25.8, 2.1, { mono: true, w: 500 }); }, 12);
+  [[-37.5, 70], [37.5, 70], [-37.5, 145], [37.5, 145]].forEach(p => back.add(at(cylZ(3.6, 1, M.brass, 24), p[0], p[1], -.5)));
+  back.add(at(box(3.2, 11, 5, M.hole, 1), -104, 30.25, 9)); back.add(at(cylX(3.5, 3.2, M.green, 24), -105.6, 58, 14)); [-34, 34].forEach(x => back.add(at(box(18, 9, 7, M.shell, 2), x, 100, -3.5))); back.add(at(cylX(2, 92, M.metal, 20), 0, 100, -4));
+  const rl = decal(78, 30, (c, s) => { c.strokeStyle = '#cfd6de'; c.lineWidth = .35 * s; rrCtx(c, .5 * s, .5 * s, 77 * s, 29 * s, 2 * s); c.stroke(); c.fillStyle = '#41f0ff'; c.fillRect(.5 * s, .5 * s, 3 * s, 29 * s); txt(c, s, 'AI SPECTRUM ANALYZER', 6, 5.5, 3.2, { w: 700 }); txt(c, s, 'MODEL D3 · COMPACT PANEL', 6, 11, 2.4, { mono: true }); txt(c, s, 'CHARGE USB-C PD 18W · 3×18650 36 Wh · RF IN SMA 50 Ω', 6, 16.5, 2.2, { mono: true, w: 500 }); txt(c, s, 'Pi 4B · RTL-SDR V3 · 7" HDMI', 6, 21, 2.2, { mono: true, w: 500 }); txt(c, s, 'Nahda University · Faculty of Engineering', 6, 25.8, 2.1, { mono: true, w: 500 }); }, 12);
   rl.rotation.y = Math.PI; at(rl, 0, 22, -.03); back.add(rl);
   // front shell
   const scrY = H - 12 - 106.96 / 2;
@@ -237,13 +256,16 @@ function buildDevice() {
   const lcd = buildLCD(); at(lcd, 0, scrY, D - Tw); dev.add(lcd); reg('lcd', lcd, 'device', V3(0, 0, 78));
   Object.entries(lcd.userData.layers).forEach(([id, [o, dz]]) => reg(id, o, 'lcd', V3(0, 0, dz)));
   // Pi
-  const pi = buildPi(); pi.rotation.x = Math.PI; at(pi, -45, scrY, 24.5); dev.add(pi); reg('pi', pi, 'device', V3(0, 0, 36));
+  const pi = buildPi(); pi.rotation.x = Math.PI; at(pi, -45, 109, 24.5); dev.add(pi); reg('pi', pi, 'device', V3(0, 0, 36));
   ['soc', 'ram', 'usb', 'gpio', 'wifi', 'power', 'eth', 'sd'].forEach(id => { const o = pi.getObjectByName(id); reg(id, o, 'pi'); });
   // SDR plugged into the Pi's USB 3 port
   dev.updateMatrixWorld(true);
   const pU = dev.worldToLocal(pi.localToWorld(pi.userData.anchors.usb3.clone()));
   const sdr = buildSDR(); sdr.rotation.z = Math.PI; at(sdr, pU.x - 6 + 47.4, pU.y, pU.z); dev.add(sdr); reg('sdr', sdr, 'device', V3(52, 0, 36));
   ['case', 'r820t2', 'rtl2832u', 'tcxo', 'sma'].forEach(id => reg(id, sdr.getObjectByName(id), 'sdr'));
+  // battery bay (bottom, behind the LCD)
+  const bat = buildBattery(); dev.add(bat); reg('battery', bat, 'device', V3(0, -46, -30));
+  ['cells', 'pmod', 'bms', 'ina', 'cradle'].forEach(id => reg(id, bat.getObjectByName(id), 'battery'));
   // antenna on the top wall
   const ant = new T3.Group(); dev.add(ant); reg('antenna', ant, 'device', V3(0, 70, 0));
   ant.add(at(buildBulkhead(), 85, H, 19)); ant.add(at(buildAntenna(160), 85, H + 8, 19));
@@ -256,8 +278,8 @@ function buildDevice() {
   const toDev = (o, k) => dev.worldToLocal(o.localToWorld(o.userData.anchors[k].clone()));
   const sS = toDev(sdr, 'sma'), pC = toDev(pi, 'usbc'), pH = toDev(pi, 'hdmi0'), lH = toDev(lcd, 'hdmi');
   W.cables = [cable([sS, V3(sS.x + 6, sS.y + 4, sS.z), V3(92, 118, 19), V3(85, H - 7, 19)], 1.4, M.coax),
-    cable([V3(-85, 14, 6), V3(-90, 34, 10), V3(-92, 100, 16), V3(pC.x - 6, pC.y + 14, pC.z - 2), V3(pC.x, pC.y + 1, pC.z)], 1.9, M.cable),
-    cable([pH, V3(pH.x, pH.y + 10, pH.z - 2), V3(-20, 141, 23), V3(96, 132, 23), V3(97, 80, 23), V3(lH.x + 9, lH.y, lH.z), V3(lH.x + 1, lH.y, lH.z)], 2.6, M.cable)];
+    cable([V3(-36, 21.5, 9.9), V3(-32.5, 24, 10), V3(-32.5, 70, 12), V3(-95, 78, 14), V3(-96, 128, 16), V3(-90, 144, pC.z), V3(pC.x, 145, pC.z), V3(pC.x, pC.y + 1, pC.z)], 1.9, M.cable),
+    cable([pH, V3(pH.x, Math.min(pH.y + 7, 145), pH.z - 2), V3(-20, 141, 23), V3(96, 132, 23), V3(97, 80, 23), V3(lH.x + 9, lH.y, lH.z), V3(lH.x + 1, lH.y, lH.z)], 2.6, M.cable)];
   W.cables.forEach(c => dev.add(c));
   W.rig = rig; W.dev = dev; W.pi = pi; W.sdr = sdr; W.lcd = lcd; W.kickPivot = kp;
   return rig;
@@ -436,7 +458,7 @@ W.apply = function (s, t) {
   W.dev.scale.setScalar(.85 + .15 * dv); W.rig.rotation.y = s.spin * DEG;
   // explode level-1 parts
   const e = ease(Math.min(1, Math.max(0, s.explode)));
-  ['front', 'lcd', 'pi', 'sdr', 'antenna', 'back', 'kick'].forEach(id => { const n = W.nodes[id]; n.obj.position.copy(n.base).addScaledVector(n.explode, e); });
+  ['front', 'lcd', 'pi', 'sdr', 'antenna', 'back', 'kick', 'battery'].forEach(id => { const n = W.nodes[id]; n.obj.position.copy(n.base).addScaledVector(n.explode, e); });
   W.cables.forEach(c => c.visible = e < .02 && s.dev > .5);
   // LCD layers
   const lo = ease(Math.min(1, s.lcdOpen)); Object.keys(W.lcd.userData.layers).forEach(id => { const n = W.nodes[id]; n.obj.position.copy(n.base).addScaledVector(n.explode, lo); });

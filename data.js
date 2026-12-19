@@ -44,7 +44,7 @@ const CNN_LAYERS = [
 const PARTS = {
  device:{ar:'جهاز AI Spectrum Analyzer',en:'D3 Compact Panel enclosure',
   p:'التصميم اللي اخترتوه: لوحة رفيعة بشاشة 7 إنش، كل المكونات جوه 38 مللي بس. اضغط على أي جزء عشان تفتحه.',
-  spec:[['الأبعاد','210 × 150 × 38 mm'],['الخامة','PETG · 0.2 mm layers'],['الوزن التقريبي','≈ 380 g'],['التثبيت','Kickstand 15° · VESA 75'],['الطاقة','USB-C 5 V / 3 A خارجي']],
+  spec:[['الأبعاد','210 × 150 × 38 mm'],['الخامة','PETG · 0.2 mm layers'],['الوزن التقريبي','≈ 535 g (منهم 145 g بطاريات)'],['التثبيت','Kickstand 15° · VESA 75'],['الطاقة','3 × 18650 · 36 Wh · ≈ 3.5 ساعة'],['الشحن','USB-C PD 18 W']],
   role:'بيجمع الـ RF front-end والـ Edge computer والشاشة والإنذارات في قطعة واحدة تتحط على المكتب أو تتعلق.'},
  front:{ar:'الواجهة الأمامية',en:'Front shell · PETG 3 mm',
   p:'فيها شباك الشاشة، وفتحة الـ Light bar، وتلات LEDs، وشبكة صوت الـ Buzzer.',
@@ -86,7 +86,7 @@ const PARTS = {
   spec:[['GPIO17 · Pin 11','LED أخضر OK'],['GPIO27 · Pin 13','LED أحمر ALERT'],['GPIO22 · Pin 15','Buzzer عبر 2N2222'],['GPIO18 · Pin 12','WS2812B light bar'],['GND','Pin 6']],
   role:'آخر خطوة في L4: القرار بيتحوّل لضوء وصوت.', schem:'gpio'},
  wifi:{ar:'Wi-Fi / Bluetooth',en:'CYW43455 radio module',p:'الراديو بتاع الـ Pi نفسه. ملاحظة هندسية: ممكن نطفيه عشان ميعملش تداخل جوه الجهاز وهو بيقيس الطيف.',spec:[['Wi-Fi','2.4 / 5 GHz'],['Bluetooth','5.0']],role:'يُفضّل تعطيله أثناء القياس (RF hygiene).'},
- power:{ar:'الطاقة',en:'USB-C 5 V · PMIC',p:'مدخل الطاقة. الـ Pi 4 محتاج 5 V / 3 A ثابتين عشان ميحصلش undervoltage throttling.',spec:[['المدخل','USB-C'],['المطلوب','5 V / 3 A']],role:'من USB-C في ضهر الجهاز.'},
+ power:{ar:'الطاقة',en:'USB-C 5 V · PMIC',p:'مدخل الطاقة بتاع الـ Pi. بياخد 5 V من بوردة الطاقة (IP5328P) جوه الجهاز بكابل USB-A → USB-C قصير. الـ Pi 4 محتاج 5 V / 3 A ثابتين عشان ميحصلش undervoltage throttling.',spec:[['المدخل','USB-C'],['المطلوب','5 V / 3 A']],role:'من بوردة الطاقة اللي تحت، اللي بتشحن البطاريات وبتطلع 5 V.'},
  sd:{ar:'كارت الذاكرة',en:'microSD 64 GB A2',p:'عليه نظام التشغيل والموديل والـ logs. اخترنا A2 لأن سرعة الـ random I/O أهم من المساحة.',spec:[['السعة','64 GB'],['الفئة','A2 · U3 / V30']],role:'—'},
  sdr:{ar:'RTL-SDR Blog V3',en:'Software Defined Radio receiver',
   p:'عين الجهاز على الطيف. اضغط عشان نفتح العلبة الألومنيوم ونشوف الـ PCB.',
@@ -103,8 +103,15 @@ const PARTS = {
   p:'طوله المثالي بيتغير مع التردد: ربع طول الموجة = 75 ÷ التردد بالميجاهرتز (بالمتر). جرّب الحاسبة تحت.',
   spec:[['FM 100 MHz','λ/4 ≈ 75 cm'],['GSM 940 MHz','λ/4 ≈ 8 cm'],['ADS-B 1090 MHz','λ/4 ≈ 6.9 cm'],['الموصل','SMA bulkhead']],
   role:'الإشارة بتبدأ رحلتها من هنا.', calc:true},
- back:{ar:'الغطاء الخلفي',en:'Rear housing · walls + back plate',p:'الجوانب والضهر: فتحات تهوية ورا الـ SoC، ومسامير VESA 75، ومدخل USB-C، ومفصّلة الـ Kickstand.',
-  spec:[['فتحات التهوية','2 × 21 slots'],['VESA','75 × 75 mm · M4 inserts'],['الطاقة','USB-C'],['السمك الكلي','38 mm']],role:'الهيكل اللي شايل كل حاجة، وفيه الـ SMA bulkhead فوق.'},
+ back:{ar:'الغطاء الخلفي',en:'Rear housing · walls + back plate',p:'الجوانب والضهر: فتحات تهوية ورا الـ SoC، ومسامير VESA 75، ومهد البطاريات، ومنفذ الشحن وزرار التشغيل على الجنب الشمال، ومفصّلة الـ Kickstand.',
+  spec:[['فتحات التهوية','2 صفوف × 3 × 14 mm ورا الـ Pi'],['VESA','75 × 75 mm · M4 inserts'],['الشحن','USB-C على الجنب الشمال'],['السمك الكلي','38 mm · الضهر 3 mm · الحيطان 2.5 mm']],role:'الهيكل اللي شايل كل حاجة، وفيه الـ SMA bulkhead فوق.'},
+ battery:{ar:'البطارية ونظام الطاقة',en:'3 × 18650 · 1S3P · 36 Wh',p:'تلات خلايا Li-ion متوازية في مهد مطبوع جوه الجهاز تحت الشاشة. ده أوطى وأبرد مكان: بعيد عن الـ SoC، ووزنها تحت فبيخلي الجهاز ثابت على الستاند.',
+  spec:[['الخلايا','3 × Panasonic NCR18650B'],['الطاقة','3 × 3.35 Ah × 3.6 V = 36.2 Wh'],['التشغيل المتوقع','≈ 3.5 h عادي · ≈ 2.9 h أقصى حمل'],['الشحن','USB-C PD 18 W · ≈ 2.5–3 h'],['مكانها','x −28…41 · y 4.7…62.5 · z 3…22.7 mm']],role:'بتخلي الجهاز يشتغل في الميدان من غير فيشة.'},
+ cells:{ar:'خلايا 18650',en:'Panasonic NCR18650B × 3',p:'خلايا Li-ion عالية السعة، موصّلة على التوازي بشرائح نيكل.',spec:[['المقاس (max)','Ø18.5 × 65.3 mm'],['السعة','3350 mAh (typ)'],['الجهد','3.6 V nominal · 4.2 V max'],['الوزن','≤ 48.5 g للخلية']],role:'مخزن الطاقة.'},
+ pmod:{ar:'بوردة الطاقة',en:'IP5328P power-bank board',p:'بتشحن الخلايا من USB-C PD وبترفع الجهد لـ 5 V للـ Pi والشاشة والـ SDR.',spec:[['المقاس','65 × 32.5 mm'],['الخرج','5 V · 3.1 A'],['الكفاءة','≥ 95 % عند 5 V / 2 A (datasheet)'],['الدخل','USB-C PD لحد 18 W']],role:'قلب نظام الطاقة.'},
+ bms:{ar:'دايرة الحماية',en:'1S BMS · protection',p:'بتفصل الخلايا لو حصل over-charge أو over-discharge أو قصر.',spec:[['النوع','1S Li-ion'],['المكان','جنب بوردة الطاقة']],role:'أمان البطارية.'},
+ ina:{ar:'مقياس البطارية',en:'INA219 · I2C gauge',p:'بيقيس جهد وتيار البطارية عشان الشاشة تعرض النسبة، والـ Pi يقفل نفسه بأمان قبل ما البطارية تخلص.',spec:[['الواجهة','I2C · GPIO2/3'],['الـ shunt','0.1 Ω'],['السكريبت','battery_monitor.py']],role:'Safe shutdown + نسبة البطارية.'},
+ cradle:{ar:'مهد البطاريات',en:'Printed 1S3P cradle',p:'جزء من الغطاء الخلفي المطبوع: 3 مجاري نص دايرة Ø19 mm، وأنفاق لشريط velcro.',spec:[['الطول الداخلي','69 mm'],['خطوة الخلايا','19.6 mm'],['الأرضية','1.2 mm'],['المسافة للشاشة','4.3 mm']],role:'بيثبت الخلايا ويعزلها.'},
  kick:{ar:'الستاند',en:'Kickstand · 15° tilt',p:'بيسند الجهاز بزاوية 15° على المكتب.',spec:[['الزاوية','15°'],['العرض','100 mm']],role:'زاوية قراءة مريحة.'},
  cnn:{ar:'الشبكة العصبية 1D-CNN v3',en:'GAP + BatchNorm · 31,368 params',p:'المخ اللي بيصنّف الإشارة. كل طبقة هنا قابلة للضغط.',
   spec:[['البارامترات','31,368 (256 non-trainable)'],['الحجم','122.5 KB (float32)'],['الدقة','97.32 % @ SNR ≥ 0 dB'],['الدخل','(1024, 2) float32'],['الخرج','8-class softmax']],
@@ -258,7 +265,7 @@ const SCENES=[
   <div class="call v" data-in="5" data-anchor="lcd" data-dx="-240" data-dy="40"><b>Waveshare 7" · 1024×600</b><span>IPS · Capacitive touch</span></div>
   <div class="call v" data-in="8.5" data-anchor="pi" data-dx="-120" data-dy="120"><b>Raspberry Pi 4 · 8 GB</b><span>قلب الجهاز</span></div>
   <div class="call v" data-in="12" data-anchor="sdr" data-dx="140" data-dy="60"><b>RTL-SDR Blog V3</b><span>متركّب في الـ USB مباشرة</span></div>
-  <div class="call v" data-in="15" data-anchor="back" data-dx="150" data-dy="-80"><b>Back shell</b><span>تهوية · VESA · USB-C</span></div>
+  <div class="call v" data-in="15" data-anchor="back" data-dx="150" data-dy="-80"><b>Back shell</b><span>تهوية · VESA · بطارية 36 Wh</span></div>
   <div class="call v" data-in="17" data-anchor="kick" data-dx="150" data-dy="40"><b>Kickstand</b><span>15°</span></div>`},
 {id:'s07',
  cam:[{t:0,az:60,el:16,d:600,focus:'sdr'},{t:3,az:28,el:26,d:230,focus:'sdr'},{t:11,az:12,el:24,d:220,focus:'sdr'},{t:14,az:8,el:22,d:300,ty:-48,focus:'sdr'},{t:22,az:-4,el:22,d:310,ty:-50,focus:'sdr'}],
