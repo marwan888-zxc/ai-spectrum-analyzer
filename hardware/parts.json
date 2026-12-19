@@ -1,0 +1,62 @@
+{
+  "back_shell": {
+    "material": "PETG",
+    "qty": 1,
+    "orientation": "back plate on the bed · tree supports only for the hinge brackets",
+    "bbox_mm": [
+      210.0,
+      150.0,
+      42.0
+    ],
+    "solid_cm3": 173.3,
+    "est_g_20pct_infill": 136.0
+  },
+  "front_shell": {
+    "material": "PETG",
+    "qty": 1,
+    "orientation": "outer face on the bed (textured PEI gives a matte face) · no supports",
+    "bbox_mm": [
+      210.0,
+      150.0,
+      9.0
+    ],
+    "solid_cm3": 48.9,
+    "est_g_20pct_infill": 38.0
+  },
+  "kickstand": {
+    "material": "PETG",
+    "qty": 1,
+    "orientation": "flat · no supports",
+    "bbox_mm": [
+      100.0,
+      108.5,
+      9.0
+    ],
+    "solid_cm3": 41.5,
+    "est_g_20pct_infill": 33.0
+  },
+  "lcd_clamp": {
+    "material": "PETG",
+    "qty": 4,
+    "orientation": "flat · print 4",
+    "bbox_mm": [
+      18.0,
+      8.0,
+      2.0
+    ],
+    "solid_cm3": 0.3,
+    "est_g_20pct_infill": 1.0
+  },
+  "battery_end_spacer": {
+    "material": "TPU 95A or PETG",
+    "qty": 2,
+    "orientation": "on its side · print 2",
+    "bbox_mm": [
+      2.0,
+      60.8,
+      20.5
+    ],
+    "solid_cm3": 2.2,
+    "est_g_20pct_infill": 3.0
+  }
+}
