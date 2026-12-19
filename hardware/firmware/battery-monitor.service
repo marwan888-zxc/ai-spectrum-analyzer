@@ -1,0 +1,11 @@
+[Unit]
+Description=AI Spectrum Analyzer battery monitor (INA219 + safe shutdown)
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/battery_monitor.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
